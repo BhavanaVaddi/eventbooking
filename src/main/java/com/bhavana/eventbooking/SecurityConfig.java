@@ -40,25 +40,46 @@ public class SecurityConfig {
 
         http
             .csrf(csrf -> csrf.disable())
+
             .securityContext(context ->
                 context.securityContextRepository(securityContextRepository))
+
             .sessionManagement(session ->
                 session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
+
             .authorizeHttpRequests(auth -> auth
+
+                // Allow frontend pages and files
+                .requestMatchers(
+                    "/",
+                    "/index.html",
+                    "/login.html",
+                    "/register.html",
+                    "/my-bookings.html",
+                    "/admin.html",
+                    "/style.css",
+                    "/*.js",
+                    "/error"
+                ).permitAll()
+
+                // Allow registration and login
                 .requestMatchers(
                     "/api/auth/register",
                     "/api/auth/login"
                 ).permitAll()
 
-                .requestMatchers(HttpMethod.POST, "/api/events")
-                .hasRole("ADMIN")
-
+                // Allow everyone to view events
                 .requestMatchers(
                     HttpMethod.GET,
                     "/api/events",
                     "/api/events/**"
-                ).authenticated()
+                ).permitAll()
 
+                // Only admins can create events
+                .requestMatchers(HttpMethod.POST, "/api/events")
+                .hasRole("ADMIN")
+
+                // Other APIs require login
                 .anyRequest().authenticated()
             );
 
